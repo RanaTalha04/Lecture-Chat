@@ -1,5 +1,7 @@
 # Lecture Chat
 
+**Live demo:** [lecture-chat.onrender.com](https://lecture-chat.onrender.com/) (free hosting, so the first load can take up to a minute)
+
 This is the first version of Lecture Chat, and it is specifically designed for PDF documents.
 
 Lecture Chat is a lightweight local RAG application that lets you upload lecture PDFs, split them into searchable chunks, embed the text, and ask questions about the content. The app retrieves the most relevant passages and, when a Groq API key is configured, generates answers grounded in those passages.
@@ -222,3 +224,15 @@ Potential enhancements for later versions include:
 ## Summary
 
 Lecture Chat is a simple but practical local PDF Q&A assistant for learning and document exploration. This first version focuses on reliability, simplicity, and PDF-based workflows so it can be run quickly in a local development or personal study environment.
+
+---
+
+## 👨‍💻 Author
+
+**Muhammad Talha**  
+Computer Science graduate, UET Lahore  
+
+📫 [Email](mailto:rm.talha2005@gmail.com)  
+🌐 [Portfolio](https://talhashahid.netlify.app)  
+💼 [LinkedIn](https://www.linkedin.com/in/muhammadtaalhaa/)  
+💻 [GitHub](https://github.com/RanaTalha04)
