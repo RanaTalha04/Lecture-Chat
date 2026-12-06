@@ -2,6 +2,13 @@
 
 **Live demo:** [lecture-chat.onrender.com](https://lecture-chat.onrender.com/) (free hosting, so the first load can take up to a minute)
 
+![Lecture Chat answering a question with cited sources](docs/screenshots/light.png)
+
+<p>
+  <img src="docs/screenshots/dark.png" alt="Dark mode" width="68%" />
+  <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="27%" />
+</p>
+
 This is the first version of Lecture Chat, and it is specifically designed for PDF documents.
 
 Lecture Chat is a lightweight local RAG application that lets you upload lecture PDFs, split them into searchable chunks, embed the text, and ask questions about the content. The app retrieves the most relevant passages and, when a Groq API key is configured, generates answers grounded in those passages.
@@ -34,6 +41,9 @@ This project is built for quick local experimentation and personal study workflo
 - Search for relevant sections using vector similarity
 - Return source metadata including file name and page number
 - Generate answers from retrieved context with Groq when configured
+- Click a citation in an answer to jump to the passage it came from
+- Manage the library from the sidebar: drag-and-drop upload, per-file passage counts, delete
+- Light and dark themes (follows the system setting, with a manual toggle that is remembered)
 - Expose the app through a simple REST API
 
 ## Tech Stack
@@ -63,6 +73,7 @@ This project is built for quick local experimentation and personal study workflo
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
+├── docs/screenshots/        # README images
 └── src/
     ├── api/
     │   ├── app.py

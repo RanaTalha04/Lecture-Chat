@@ -66,23 +66,51 @@ function escapeHtml(text) {
 function renderMarkdown(text) {
   const inline = (s) =>
     s
+      .replace(/\\\((.+?)\\\)/g, "$1")
+      .replace(/\\\[(.+?)\\\]/g, "$1")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
-      .replace(/\[(\d+)\]/g, '<button type="button" class="cite" data-cite="$1" aria-label="Show source $1">$1</button>');
-  const blocks = escapeHtml(text.trim()).split(/\n{2,}/);
-  return blocks
-    .map((block) => {
-      const lines = block.split("\n");
-      if (lines.every((l) => /^\s*[-*•]\s+/.test(l)))
-        return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*•]\s+/, ""))}</li>`).join("")}</ul>`;
-      if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l)))
-        return `<ol>${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>`).join("")}</ol>`;
-      const heading = block.match(/^#{1,4}\s+(.*)$/);
-      if (heading && lines.length === 1) return `<h3>${inline(heading[1])}</h3>`;
-      return `<p>${lines.map(inline).join("<br>")}</p>`;
-    })
-    .join("");
+      .replace(/(?:\[|【)(\d+)(?:†[^\]】]*)?(?:\]|】)/g, '<button type="button" class="cite" data-cite="$1" aria-label="Show source $1">$1</button>');
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim()));
+  const lines = escapeHtml(text.trim()).split("\n");
+  const html = [];
+  let paragraph = [];
+  const flush = () => {
+    if (paragraph.length) html.push(`<p>${paragraph.map(inline).join("<br>")}</p>`);
+    paragraph = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) { flush(); continue; }
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (heading) { flush(); html.push(`<h3>${inline(heading[1])}</h3>`); continue; }
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      flush();
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      i--;
+      const hasHeader = rows.length > 1 && /^[\s|:-]+$/.test(rows[1]);
+      const head = hasHeader ? `<thead><tr>${cells(rows[0]).map((c) => `<th>${c}</th>`).join("")}</tr></thead>` : "";
+      const body = rows.slice(hasHeader ? 2 : 0).map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
+      html.push(`<div class="table"><table>${head}<tbody>${body}</tbody></table></div>`);
+      continue;
+    }
+    const list = line.match(/^\s*([-*•]|\d+[.)])\s+/);
+    if (list) {
+      flush();
+      const ordered = /\d/.test(list[1]);
+      const items = [];
+      while (i < lines.length && (ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*•]\s+/).test(lines[i]))
+        items.push(`<li>${inline(lines[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, ""))}</li>`);
+      i--;
+      html.push(ordered ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`);
+      continue;
+    }
+    paragraph.push(line);
+  }
+  flush();
+  return html.join("");
 }
 
 /* ---------- chat ---------- */
@@ -213,7 +241,7 @@ async function refreshLibrary() {
     const name = el("div", "name", doc.name);
     name.title = doc.name;
     info.append(name, el("div", "meta", `${formatSize(doc.size)} · ${doc.chunks ? `${doc.chunks} passages` : "not indexed"}`));
-    const remove = el("button", "remove", "✕");
+    const remove = el("button", "remove", "Remove");
     remove.type = "button";
     remove.setAttribute("aria-label", `Remove ${doc.name}`);
     remove.addEventListener("click", () => removeDocument(doc.name, remove));
@@ -291,7 +319,7 @@ reindexButton.addEventListener("click", async () => {
     toast(error.message, "error");
   } finally {
     reindexButton.disabled = false;
-    reindexButton.textContent = "Rebuild search index";
+    reindexButton.textContent = "Rebuild index";
     await refreshLibrary().catch(() => {});
   }
 });
@@ -299,4 +327,17 @@ reindexButton.addEventListener("click", async () => {
 refreshLibrary().catch((error) => {
   status.textContent = "Offline";
   toast(`Could not load your library: ${error.message}`, "error");
+});
+
+/* ---------- theme ---------- */
+
+$("#theme").addEventListener("click", () => {
+  const current =
+    document.documentElement.dataset.theme ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem("theme", next);
+  } catch {}
 });
