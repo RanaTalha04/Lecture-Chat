@@ -3,36 +3,63 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ask questions about your lecture PDFs and see the passages behind every answer." />
     <title>Lecture Chat</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <main class="shell">
-      <header>
-        <p class="eyebrow">YOUR COURSE MATERIALS, SEARCHABLE</p>
-        <h1>Lecture Chat</h1>
-        <p class="subtitle">Ask questions about the lecture PDFs and inspect the passages behind every answer.</p>
-      </header>
-      <section class="panel" aria-label="Chat with lectures">
-        <div id="messages" class="messages" aria-live="polite">
-          <article class="message assistant">Hi! Ask a question about the uploaded lecture notes.</article>
+    <div class="app">
+      <aside class="sidebar" aria-label="Lecture library">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">📚</span>
+          <div>
+            <h1>Lecture Chat</h1>
+            <p class="muted small">Your course materials, searchable</p>
+          </div>
         </div>
+
+        <label id="dropzone" class="dropzone" for="file" tabindex="0">
+          <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden />
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <strong>Drop lecture PDFs here</strong>
+          <span class="muted small">or click to browse · indexed automatically</span>
+        </label>
+
+        <div class="library-head">
+          <h2>Library</h2>
+          <span id="status" class="pill" aria-live="polite">Checking…</span>
+        </div>
+        <ul id="documents" class="documents" aria-live="polite"></ul>
+
+        <button id="reindex" class="ghost" type="button">Rebuild search index</button>
+        <p id="llm-note" class="muted small" hidden>AI answers are off — add <code>GROQ_API_KEY</code> to enable them. Passages still work.</p>
+      </aside>
+
+      <main class="chat" aria-label="Chat with lectures">
+        <div id="messages" class="messages" aria-live="polite">
+          <section id="empty" class="empty">
+            <h2>Ask anything about your lectures</h2>
+            <p class="muted">Answers come only from your uploaded PDFs, with cited pages you can check.</p>
+            <div class="suggestions">
+              <button type="button" class="chip">Summarize the key ideas of this lecture</button>
+              <button type="button" class="chip">What definitions should I memorize?</button>
+              <button type="button" class="chip">Give me 3 likely exam questions with answers</button>
+            </div>
+          </section>
+        </div>
+
         <form id="chat-form" class="composer">
           <label class="sr-only" for="question">Your question</label>
-          <textarea id="question" rows="2" placeholder="e.g. What is the difference between supervised and unsupervised learning?" required></textarea>
-          <button id="send" type="submit">Ask</button>
+          <textarea id="question" rows="1" maxlength="2000" placeholder="Ask a question… (Enter to send, Shift+Enter for a new line)" required></textarea>
+          <button id="send" type="submit" aria-label="Send question">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
         </form>
-      </section>
-      <section class="tools" aria-label="Document controls">
-        <form id="upload-form">
-          <label for="file">Add a lecture PDF</label>
-          <input id="file" type="file" accept="application/pdf" required />
-          <button type="submit">Upload</button>
-        </form>
-        <button id="reindex" type="button">Rebuild search index</button>
-        <p id="status">Checking library…</p>
-      </section>
-    </main>
+        <p id="counter" class="counter muted small" aria-hidden="true"></p>
+      </main>
+    </div>
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
     <script src="/static/app.js"></script>
   </body>
 </html>
